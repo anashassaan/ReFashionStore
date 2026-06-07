@@ -1,0 +1,127 @@
+{% extends "admin/base_site.html" %}
+{% load i18n dashboard_tags %}
+
+{% block content %}
+{% headline_metrics as metrics %}
+{% sales_trend 7 as trend_json %}
+{% inventory_breakdown as inventory_json %}
+{% latest_orders 5 as recent_orders %}
+<div class="dashboard-shell">
+    <section class="metric-grid">
+        <article>
+            <p>Revenue (30d)</p>
+            <h3>{{ metrics.revenue }}</h3>
+        </article>
+        <article>
+            <p>Total Orders</p>
+            <h3>{{ metrics.orders }}</h3>
+        </article>
+        <article>
+            <p>Avg. Order</p>
+            <h3>{{ metrics.avg_order }}</h3>
+        </article>
+        <article>
+            <p>Pieces Placed</p>
+            <h3>{{ metrics.sold }}</h3>
+        </article>
+        <article>
+            <p>Live Inventory</p>
+            <h3>{{ metrics.live_inventory }}</h3>
+        </article>
+    </section>
+
+    <section class="visual-grid">
+        <div class="panel">
+            <div class="panel-head">
+                <h4>7-Day Sales Pulse</h4>
+                <span>Realtime</span>
+            </div>
+            <canvas id="salesChart" data-chart='{{ trend_json|escapejs }}'></canvas>
+        </div>
+        <div class="panel">
+            <div class="panel-head">
+                <h4>Inventory Composition</h4>
+                <span>Active SKUs</span>
+            </div>
+            <canvas id="inventoryChart" data-chart='{{ inventory_json|escapejs }}'></canvas>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h4>Latest Orders</h4>
+            <span>Last five</span>
+        </div>
+        <table class="recent-orders">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>{{ order.customer_name }}</td>
+                    <td>PKR {{ order.total_paid }}</td>
+                    <td>{{ order.created_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">No orders have been recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const salesCtx = document.getElementById('salesChart');
+    if (salesCtx) {
+        const salesData = JSON.parse(salesCtx.dataset.chart || '{}');
+        if (salesData.labels) {
+            new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: salesData.labels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: salesData.totals,
+                    fill: true,
+                    tension: 0.4,
+                    borderColor: '#6cf8d7',
+                    backgroundColor: 'rgba(108, 248, 215, 0.2)',
+                }]
+            },
+            options: {
+                plugins: {legend: {display: false}},
+                scales: {y: {beginAtZero: true}}
+            }
+            });
+        }
+    }
+
+    const inventoryCtx = document.getElementById('inventoryChart');
+    if (inventoryCtx) {
+        const inventoryData = JSON.parse(inventoryCtx.dataset.chart || '{}');
+        if (Object.keys(inventoryData).length) {
+            new Chart(inventoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(inventoryData),
+                    datasets: [{
+                        data: Object.values(inventoryData),
+                        backgroundColor: ['#f7d488', '#b8c0ff', '#ffb3c6']
+                    }]
+                },
+                options: {
+                    plugins: {legend: {position: 'bottom'}}
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

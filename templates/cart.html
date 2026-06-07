@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load storefront_tags %}
+{% block content %}
+<section class="page-intro">
+    <p>Your edit</p>
+    <h2>Curated shopping bag</h2>
+    <span>{{ items|length }} handpicked piece{% if items|length != 1 %}s{% endif %}</span>
+</section>
+
+<section class="cart-shell">
+    <div class="cart-lines">
+        {% for entry in items %}
+        <article class="cart-line">
+            <img src="{{ entry.product.image.url }}" alt="{{ entry.product.name }}" />
+            <div class="line-copy">
+                <p class="eyebrow">{{ entry.product.brand }} · {{ entry.product.condition }}</p>
+                <h3>{{ entry.product.name }}</h3>
+                <p class="meta">Size {{ entry.size|size_label|default:"One Size" }} · Qty {{ entry.quantity }}</p>
+                <div class="price-cluster">
+                    {% if entry.base_price != entry.unit_price %}
+                    <span class="price-strike">PKR {{ entry.base_price }}</span>
+                    {% endif %}
+                    <span class="price">PKR {{ entry.line_total }}</span>
+                </div>
+            </div>
+            <form action="{% url 'cart_remove' entry.product.id %}" method="post" class="line-action">
+                {% csrf_token %}
+                <input type="hidden" name="size" value="{{ entry.size }}" />
+                <button type="submit">Remove</button>
+            </form>
+        </article>
+        {% empty %}
+        <p class="empty-state">Your bag is empty — explore the latest drop to add pieces.</p>
+        {% endfor %}
+    </div>
+
+    <aside class="cart-summary">
+        <form method="post" class="coupon-card">
+            {% csrf_token %}
+            <label>Privilege code</label>
+            <input type="text" name="coupon_code" value="{{ coupon_code }}" placeholder="e.g. NOVA20" />
+            <button type="submit" class="btn-primary full">Apply</button>
+        </form>
+        <div class="totals">
+            <p><span>Subtotal</span><span>PKR {{ subtotal }}</span></p>
+            <p><span>Privilege</span><span>- PKR {{ discount }}</span></p>
+            <hr />
+            <p class="grand"><span>Total</span><span>PKR {{ total }}</span></p>
+        </div>
+        <a href="{% url 'checkout' %}" class="btn-primary full">Proceed to checkout</a>
+    </aside>
+</section>
+{% endblock %}

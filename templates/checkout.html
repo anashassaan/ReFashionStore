@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load storefront_tags %}
+{% block content %}
+<section class="page-intro">
+    <p>Secure checkout</p>
+    <h2>Finalize your acquisition</h2>
+    <span>Encrypted mock payment · no cards are charged</span>
+</section>
+
+<section class="checkout-shell">
+    <div class="summary-card">
+        <h4>Order Summary</h4>
+        {% for item in items %}
+        <div class="summary-line">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+                <span>{{ item.size|size_label|default:"One Size" }} · Qty {{ item.quantity }}</span>
+            </div>
+            <span>PKR {{ item.line_total }}</span>
+        </div>
+        {% endfor %}
+        <hr />
+        <p><span>Subtotal</span><span>PKR {{ subtotal }}</span></p>
+        <p><span>Privilege</span><span>- PKR {{ discount }}</span></p>
+        <p class="grand"><span>Total</span><span>PKR {{ total }}</span></p>
+    </div>
+
+    <form method="post" class="checkout-form">
+        {% csrf_token %}
+        {% if error %}
+        <p class="form-error">{{ error }}</p>
+        {% endif %}
+        <label>Full Name</label>
+        <input type="text" name="name" required />
+        <label>Email</label>
+        <input type="email" name="email" required />
+        <label>Shipping Address</label>
+        <textarea name="address" rows="4" required></textarea>
+        <label>Card Number (16 digits)</label>
+        <input type="text" name="card_number" required maxlength="16" pattern="\d{16}" />
+        <button type="submit" class="btn-primary full">Pay PKR {{ total }}</button>
+    </form>
+</section>
+{% endblock %}

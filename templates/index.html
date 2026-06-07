@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load storefront_tags %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p>Edition 07 · {{ brand_name }}</p>
+        <h1>Elevated pre-loved fashion engineered for the future.</h1>
+        <span>Every piece authenticated, restored, and ready for its next story.</span>
+        <div class="hero-cta">
+            <a class="btn-primary" href="{% url 'cart_detail' %}">Review my bag</a>
+            <a class="btn-ghost" href="#catalog">Shop the drop</a>
+        </div>
+    </div>
+</section>
+
+<section class="filter-panel" id="catalog">
+    <form method="get" class="filter-form">
+        <div class="chips">
+            {% for option in categories %}
+            <button
+                name="category"
+                value="{{ option.value }}"
+                type="submit"
+                class="chip {% if option.value == active_category %}active{% endif %}"
+                aria-pressed="{% if option.value == active_category %}true{% else %}false{% endif %}"
+            >
+                <span>{{ option.label }}</span>
+                {% if option.count %}
+                <small class="chip-count" aria-hidden="true">{{ option.count }}</small>
+                {% endif %}
+            </button>
+            {% endfor %}
+        </div>
+        <div class="size-filter">
+            <label for="size-select">Size focus</label>
+            <select id="size-select" name="size">
+                <option value="">All sizes</option>
+                {% for value, label in sizes %}
+                <option value="{{ value }}" {% if value == active_size %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary compact">Filter</button>
+            <a href="{% url 'index' %}" class="reset-link">Reset</a>
+        </div>
+    </form>
+</section>
+
+<section class="product-grid">
+    {% for product in products %}
+    <article class="product-card" data-category="{{ product.category }}">
+        <div class="card-media">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+            {% if product.has_active_discount %}
+            <span class="badge">-{{ product.active_discount_percentage|floatformat:"0" }}%</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <p class="eyebrow">{{ product.category|category_label }} · {{ product.condition }}</p>
+            <h3>{{ product.brand }} — {{ product.name }}</h3>
+            <p class="excerpt">{{ product.description|truncatechars:120 }}</p>
+            <div class="price-cluster">
+                {% if product.has_active_discount %}
+                    <span class="price-strike">PKR {{ product.price }}</span>
+                    <span class="price">PKR {{ product.get_sale_price }}</span>
+                {% else %}
+                    <span class="price">PKR {{ product.price }}</span>
+                {% endif %}
+            </div>
+            <form action="{% url 'cart_add' product.id %}" method="post" class="add-form">
+                {% csrf_token %}
+                {% if product.available_sizes %}
+                <label>Select size</label>
+                <select name="size" required>
+                    <option value="">Choose</option>
+                    {% for size in product.available_sizes %}
+                    <option value="{{ size }}">{{ size|size_label }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <input type="hidden" name="size" value="" />
+                <p class="one-size">One size available</p>
+                {% endif %}
+                <button type="submit" class="btn-primary full">Add to bag</button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">Awaiting new arrivals.</p>
+    {% endfor %}
+</section>
+{% endblock %}

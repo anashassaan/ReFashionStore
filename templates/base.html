@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f0e4" />
+    <title>{{ brand_name }} · Curated Luxury Resale</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+</head>
+<body class="lux-shell">
+    <header class="shell-nav">
+        <div class="brand-mark">
+            <span>{{ brand_name }}</span>
+            <small>Refession&nbsp;Store</small>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'index' %}" class="nav-link">Collection</a>
+            <a href="{% url 'cart_detail' %}" class="nav-link">Cart <span class="pill">{{ request.session.cart|length|default:0 }}</span></a>
+            <a href="{% url 'checkout' %}" class="nav-link ghost">Express Checkout</a>
+        </div>
+    </header>
+    {% if messages %}
+    <div class="flash-stack">
+        {% for message in messages %}
+        <div class="flash {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="lux-footer">
+        <div>
+            <p>{{ brand_name }}</p>
+            <span>Elevated resale · Conscious luxury · Since 2025</span>
+        </div>
+    </footer>
+</body>
+</html>

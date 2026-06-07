@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Refession Store Admin | {{ title }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div class="admin-brand">
+    <span class="brand-mark">AN</span>
+    <div>
+        <strong>Refession Store</strong>
+        <small>Command Center</small>
+    </div>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<a class="admin-link" href="/" target="_blank" rel="noopener">↗ View Storefront</a>
+{% endblock %}
